@@ -194,12 +194,15 @@ sub TIEHANDLE {
         $self->{GZ} = $gz;
         $class->debug("via Compress::Zlib");
     } else {
-        my $gzip = CPAN::HandleConfig->safe_quote($self->{UNGZIPPRG});
-        my $pipe = "$gzip -d -c $file |";
-        my $fh = FileHandle->new($pipe) or $CPAN::Frontend->mydie("Could not pipe[$pipe]: $!");
+        $CPAN::Frontend->mydie("Invalid file path") if $file =~ /[\r\n\0]/;
+        my $fh = FileHandle->new;
+        open($fh, "-|", $self->{UNGZIPPRG}, "-d", "-c", $file)
+            or $CPAN::Frontend->mydie(
+                "Could not exec[$self->{UNGZIPPRG} -d -c $file]: $!"
+            );
         binmode $fh;
         $self->{FH} = $fh;
-        $class->debug("via external $gzip");
+        $class->debug("via external $self->{UNGZIPPRG}");
     }
     $self;
 }
