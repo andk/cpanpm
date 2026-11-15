@@ -85,8 +85,23 @@ sub gzip {
         $fhw->close;
         return 1;
     } else {
-        my $command = CPAN::HandleConfig->safe_quote($self->{UNGZIPPRG});
-        system(qq{$command -c "$read" > "$write"})==0;
+        my $command = $self->{UNGZIPPRG};
+        my $rfh = FileHandle->new;
+        open($rfh, "-|", $command, "-c", $read)
+            or $CPAN::Frontend->mydie("Could not run $command -c $read: $!");
+        my $wfh = FileHandle->new;
+        open($wfh, ">", $write)
+            or $CPAN::Frontend->mydie("Could not open >$write: $!");
+        binmode($rfh);
+        binmode($wfh);
+        my $buffer;
+        while (read($rfh, $buffer, 4096) > 0) {
+            print {$wfh} $buffer
+                or $CPAN::Frontend->mydie("Could not write $write: $!");
+        }
+        $wfh->close;
+        close $rfh;
+        return $? == 0;
     }
 }
 
@@ -109,8 +124,23 @@ sub gunzip {
         $fhw->close;
         return 1;
     } else {
-        my $command = CPAN::HandleConfig->safe_quote($self->{UNGZIPPRG});
-        system(qq{$command -d -c "$read" > "$write"})==0;
+        my $command = $self->{UNGZIPPRG};
+        my $rfh = FileHandle->new;
+        open($rfh, "-|", $command, "-d", "-c", $read)
+            or $CPAN::Frontend->mydie("Could not run $command -d -c $read: $!");
+        my $wfh = FileHandle->new;
+        open($wfh, ">", $write)
+            or $CPAN::Frontend->mydie("Could not open >$write: $!");
+        binmode($rfh);
+        binmode($wfh);
+        my $buffer;
+        while (read($rfh, $buffer, 4096) > 0) {
+            print {$wfh} $buffer
+                or $CPAN::Frontend->mydie("Could not write $write: $!");
+        }
+        $wfh->close;
+        close $rfh;
+        return $? == 0;
     }
 }
 
