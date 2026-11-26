@@ -3950,7 +3950,10 @@ sub test {
         }
 
      FORK: {
-            my $pid = fork;
+            my $pid = 0;
+            if ($Config::Config{d_fork} || $Config::Config{d_pseudofork}) {
+                $pid = fork;
+            }
             if (! defined $pid) { # contention
                 warn "Contention '$!', sleeping 2";
                 sleep 2;
@@ -3967,8 +3970,8 @@ sub test {
                     }
                 }
                 $tests_ok = !$?;
-            } else { # child
-                POSIX::setsid() unless $^O eq "MSWin32";
+            } else { # child or nofork
+                POSIX::setsid() if $Config::Config{d_setsid};
                 my $c_ok;
                 $|=1;
                 if ($want_expect) {
@@ -3983,7 +3986,11 @@ sub test {
                 } else {
                     $c_ok = system($system) == 0;
                 }
-                exit !$c_ok;
+                if ($Config::Config{d_fork} || $Config::Config{d_pseudofork}) {
+                    exit !$c_ok;
+                } else {
+                    $tests_ok = $c_ok;
+                }
             }
         } # FORK
 
