@@ -1,3 +1,23 @@
+2026-12-13  k  <andreas.j.koenig@gmail.com>
+
+	* release 2.43
+
+	* CVE-2026-144973: CPAN::Tarzip: use list-form open to avoid shell injection in TIEHANDLE (thanks to Jitka Plesnikova <jplesnik@redhat.com>)
+
+	* CVE-2026-144974: CPAN::Tarzip: avoid shell system STRING in gzip/gunzip fallback (thanks to Jitka Plesnikova <jplesnik@redhat.com>)
+
+	* CVE-2026-144975: CPAN::Tarzip: use list-form exec in gtest() and untar() (thanks to Jitka Plesnikova <jplesnik@redhat.com>)
+
+	* Note: release 2.42-TRIAL is still WIP and in a parking position,
+	the code changes in 2.42-TRIAL did not make it into this release;
+	it will be continued at a later date
+
+2026-10-05  Andreas Koenig  <andk@cpan.org>
+
+	* release 2.42-TRIAL
+
+	* introduce support for CPAN::Static::Install
+
 2026-09-12  k  <andreas.koenig.7os6VVqR@franz.ak.mind.de>
 
 	* release 2.41
